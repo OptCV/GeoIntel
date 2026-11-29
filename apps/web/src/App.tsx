@@ -1,13 +1,22 @@
 import { useState } from "react";
+import type { Feature } from "geojson";
+import { circleMarker } from "leaflet";
+import { GeoJSON, MapContainer, Popup, TileLayer } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
 
-const samplePoint = {
+type PointGeometry = {
+  type: "Point";
+  coordinates: [longitude: number, latitude: number];
+};
+
+const samplePoint: Feature<PointGeometry, { name: string }> = {
   type: "Feature",
   properties: { name: "Miami training point" },
   geometry: {
     type: "Point",
     coordinates: [-80.2, 25.77],
   },
-} as const;
+};
 
 export default function App() {
   const [message, setMessage] = useState("Database has not been checked.");
@@ -58,6 +67,31 @@ export default function App() {
         <dt>Latitude</dt>
         <dd>{latitude}°</dd>
       </dl>
+      <MapContainer
+        center={[latitude, longitude]}
+        zoom={11}
+        style={{ height: "clamp(280px, 50vh, 480px)", width: "100%" }}
+      >
+        <TileLayer
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        />
+
+        <GeoJSON
+          data={samplePoint}
+          pointToLayer={(_feature, position) =>
+            circleMarker(position, {
+              radius: 8,
+              color: "#172554",
+              weight: 2,
+              fillColor: "#38bdf8",
+              fillOpacity: 1,
+            })
+          }
+        >
+          <Popup>{samplePoint.properties.name}</Popup>
+        </GeoJSON>
+      </MapContainer>
     </main>
   );
 }
