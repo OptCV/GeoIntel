@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgis/postgis:18-3.7
+    environment:
+      POSTGRES_DB: geointel
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "geointel"
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - geointel_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "geointel"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  geointel_data:
